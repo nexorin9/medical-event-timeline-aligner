@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{TITLE}}</title>
+  <style>
+    /* ========== 基础样式重置 ========== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f5f7fa;
+      min-height: 100vh;
+    }
+
+    /* ========== 容器布局 ========== */
+    .report-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* ========== 头部报告标题区 ========== */
+    .report-header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 30px 40px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+    }
+
+    .report-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .report-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ========== 统计摘要卡片区 ========== */
+    .stats-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-left: 4px solid #1a73e8;
+    }
+
+    .stat-card.warning {
+      border-left-color: #f9a825;
+    }
+
+    .stat-card.critical {
+      border-left-color: #d32f2f;
+    }
+
+    .stat-card.success {
+      border-left-color: #43a047;
+    }
+
+    .stat-card .stat-label {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+
+    .stat-card .stat-sub {
+      font-size: 12px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* ========== 异常概览区 ========== */
+    .anomaly-overview {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .anomaly-overview h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .anomaly-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .anomaly-type-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+    }
+
+    .anomaly-type-card.critical {
+      background: #fdecea;
+      border-color: #f5c6cb;
+    }
+
+    .anomaly-type-card.warning {
+      background: #fff8e1;
+      border-color: #ffe082;
+    }
+
+    .anomaly-type-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .anomaly-type-card.critical .anomaly-type-icon {
+      background: #fce8e6;
+      color: #d32f2f;
+    }
+
+    .anomaly-type-card.warning .anomaly-type-icon {
+      background: #fff3cd;
+      color: #f57f17;
+    }
+
+    .anomaly-type-info {
+      flex: 1;
+    }
+
+    .anomaly-type-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .anomaly-type-count {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* ========== 时间线区域 ========== */
+    .timeline-section {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+    }
+
+    .timeline-section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .timeline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-filter-btn {
+      padding: 8px 16px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      background: white;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #555;
+    }
+
+    .timeline-filter-btn:hover {
+      background: #f0f4ff;
+      border-color: #1a73e8;
+      color: #1a73e8;
+    }
+
+    .timeline-filter-btn.active {
+      background: #1a73e8;
+      border-color: #1a73e8;
+      color: white;
+    }
+
+    /* ========== 时间线主体 ========== */
+    .timeline {
+      position: relative;
+      padding: 10px 0 30px 0;
+      min-width: 800px;
+    }
+
+    /* 时间线中轴线 */
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, #e8eaed, #1a73e8, #e8eaed);
+      border-radius: 2px;
+    }
+
+    /* 时间刻度头部 */
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 60px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* 时间线事件条目 */
+    .timeline-event {
+      position: relative;
+      width: 46%;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .timeline-event:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* 奇数条目在左侧，偶数在右侧 */
+    .timeline-event:nth-child(odd) {
+      margin-right: auto;
+      text-align: right;
+    }
+
+    .timeline-event:nth-child(even) {
+      margin-left: auto;
+      text-align: left;
+    }
+
+    /* 时间线连接点 */
+    .timeline-event::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid #1a73e8;
+      z-index: 1;
+    }
+
+    .timeline-event:nth-child(odd)::before {
+      right: -8%;
+      transform: translateX(50%);
+    }
+
+    .timeline-event:nth-child(even)::before {
+      left: -8%;
+      transform: translateX(-50%);
+    }
+
+    /* 事件类型颜色 */
+    .timeline-event.order {
+      border-left: 4px solid #1a73e8;
+    }
+
+    .timeline-event.billing {
+      border-left: 4px solid #43a047;
+    }
+
+    .timeline-event.nursing {
+      border-left: 4px solid #8e24aa;
+    }
+
+    /* 异常事件高亮 */
+    .timeline-event.anomaly {
+      background: #fff3f3 !important;
+      border: 2px solid #d32f2f !important;
+      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15);
+    }
+
+    .timeline-event.anomaly::before {
+      border-color: #d32f2f;
+      background: #d32f2f;
+      animation: pulse 2s infinite;
+    }
+
+    .timeline-event.anomaly-warning {
+      background: #fffbf0 !important;
+      border: 2px solid #f9a825 !important;
+      box-shadow: 0 0 0 3px rgba(249, 168, 37, 0.15);
+    }
+
+    .timeline-event.anomaly-warning::before {
+      border-color: #f9a825;
+      background: #f9a825;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(211, 47, 47, 0);
+      }
+    }
+
+    /* 事件头部信息 */
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .event-type-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .event-type-badge.order {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .event-type-badge.billing {
+      background: #e8f5e9;
+      color: #43a047;
+    }
+
+    .event-type-badge.nursing {
+      background: #f3e5f5;
+      color: #8e24aa;
+    }
+
+    .event-time {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .event-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 6px;
+    }
+
+    .event-description {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #777;
+    }
+
+    .event-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .event-meta-item svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.7;
+    }
+
+    /* ========== 异常详情区 ========== */
+    .anomaly-detail-section {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .anomaly-detail-section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .anomaly-detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .anomaly-detail-card {
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid #e8eaed;
+      background: #fafafa;
+      transition: all 0.2s;
+    }
+
+    .anomaly-detail-card:hover {
+      border-color: #1a73e8;
+    }
+
+    .anomaly-detail-card.critical {
+      background: #fff5f5;
+      border-color: #f5c6cb;
+    }
+
+    .anomaly-detail-card.warning {
+      background: #fffdf0;
+      border-color: #ffe082;
+    }
+
+    .anomaly-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .anomaly-detail-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .anomaly-severity-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .anomaly-severity-badge.critical {
+      background: #d32f2f;
+      color: white;
+    }
+
+    .anomaly-severity-badge.warning {
+      background: #f9a825;
+      color: #333;
+    }
+
+    .anomaly-detail-description {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .anomaly-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: #777;
+      padding-top: 12px;
+      border-top: 1px dashed #ddd;
+    }
+
+    .anomaly-detail-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .suggested-action {
+      margin-top: 12px;
+      padding: 12px;
+      background: #e8f0fe;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #1a73e8;
+    }
+
+    .suggested-action strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ========== 页脚 ========== */
+    .report-footer {
+      text-align: center;
+      padding: 24px;
+      color: #888;
+      font-size: 13px;
+    }
+
+    /* ========== 响应式布局 ========== */
+    @media (max-width: 900px) {
+      .timeline::before {
+        left: 20px;
+      }
+
+      .timeline-event {
+        width: calc(100% - 50px);
+        margin-left: 50px !important;
+        margin-right: 0 !important;
+        text-align: left !important;
+      }
+
+      .timeline-event::before {
+        left: -8% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+      }
+
+      .timeline-header {
+        padding-left: 50px;
+        padding-right: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .report-header {
+        padding: 20px;
+      }
+
+      .report-header h1 {
+        font-size: 22px;
+      }
+
+      .stats-summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat-card .stat-value {
+        font-size: 24px;
+      }
+    }
+
+    /* ========== 打印样式 ========== */
+    @media print {
+      body {
+        background: white;
+      }
+
+      .timeline-section,
+      .anomaly-overview,
+      .anomaly-detail-section {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+
+      .timeline-event.anomaly {
+        border: 2px solid #d32f2f;
+      }
+    }
+
+    /* ========== 空状态 ========== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="report-container">
+    <!-- 报告头部 -->
+    <header class="report-header">
+      <h1>{{TITLE}}</h1>
+      <div class="report-meta">
+        <span>📅 生成时间: {{GENERATED_AT}}</span>
+        <span>🏥 患者: {{PATIENT_ID}}</span>
+        <span>📋 住院号: {{INPATIENT_ID}}</span>
+        <span>⏱️ 时间跨度: {{TIMELINE_SPAN}}</span>
+      </div>
+    </header>
+
+    <!-- 统计摘要 -->
+    {{#if INCLUDE_STATISTICS}}
+    <section class="stats-summary">
+      <div class="stat-card">
+        <div class="stat-label">总事件数</div>
+        <div class="stat-value">{{TOTAL_EVENTS}}</div>
+        <div class="stat-sub">时间线事件总数</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label">医嘱事件</div>
+        <div class="stat-value">{{ORDER_EVENTS}}</div>
+        <div class="stat-sub">占比 {{ORDER_RATIO}}</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label">计费事件</div>
+        <div class="stat-value">{{BILLING_EVENTS}}</div>
+        <div class="stat-sub">占比 {{BILLING_RATIO}}</div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label">护理事件</div>
+        <div class="stat-value">{{NURSING_EVENTS}}</div>
+        <div class="stat-sub">占比 {{NURSING_RATIO}}</div>
+      </div>
+      <div class="stat-card critical">
+        <div class="stat-label">关键异常</div>
+        <div class="stat-value">{{CRITICAL_ANOMALIES}}</div>
+        <div class="stat-sub">需立即处理</div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">警告异常</div>
+        <div class="stat-value">{{WARNING_ANOMALIES}}</div>
+        <div class="stat-sub">建议关注</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">事件密度</div>
+        <div class="stat-value">{{EVENT_DENSITY}}</div>
+        <div class="stat-sub">事件/天</div>
+      </div>
+    </section>
+    {{/if}}
+
+    <!-- 异常概览 -->
+    {{#if INCLUDE_ANOMALY_OVERVIEW}}
+    <section class="anomaly-overview">
+      <h2>🔍 异常检测概览</h2>
+      <div class="anomaly-summary-grid">
+        {{#each ANOMALY_TYPES}}
+        <div class="anomaly-type-card {{severity}}">
+          <div class="anomaly-type-icon">{{icon}}</div>
+          <div class="anomaly-type-info">
+            <div class="anomaly-type-name">{{name}}</div>
+            <div class="anomaly-type-count">{{count}} 个异常</div>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    {{/if}}
+
+    <!-- 时间线可视化 -->
+    {{#if INCLUDE_TIMELINE}}
+    <section class="timeline-section">
+      <h2>📈 时间线视图</h2>
+      <div class="timeline-controls">
+        <button class="timeline-filter-btn active" data-filter="all">全部</button>
+        <button class="timeline-filter-btn" data-filter="order">医嘱</button>
+        <button class="timeline-filter-btn" data-filter="billing">计费</button>
+        <button class="timeline-filter-btn" data-filter="nursing">护理</button>
+        <button class="timeline-filter-btn" data-filter="anomaly">异常</button>
+      </div>
+      <div class="timeline" id="timeline">
+        {{#each TIMELINE_EVENTS}}
+        <div class="timeline-event {{eventType}} {{#if hasAnomaly}}anomaly{{/if}} {{#if hasWarning}}anomaly-warning{{/if}}"
+             data-type="{{eventType}}"
+             data-anomaly="{{hasAnomaly}}">
+          <div class="event-header">
+            <span class="event-type-badge {{eventType}}">{{eventTypeLabel}}</span>
+            <span class="event-time">{{eventTimeStr}}</span>
+          </div>
+          <div class="event-title">{{eventName}}</div>
+          <div class="event-description">{{description}}</div>
+          <div class="event-meta">
+            {{#if departmentName}}
+            <span class="event-meta-item">🏥 {{departmentName}}</span>
+            {{/if}}
+            {{#if sourceId}}
+            <span class="event-meta-item">📎 {{sourceId}}</span>
+            {{/if}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    {{/if}}
+
+    <!-- 异常详情列表 -->
+    {{#if INCLUDE_ANOMALY_DETAILS}}
+    <section class="anomaly-detail-section">
+      <h2>⚠️ 异常详情</h2>
+      <div class="anomaly-detail-list">
+        {{#each ANOMALIES}}
+        <div class="anomaly-detail-card {{severity}}">
+          <div class="anomaly-detail-header">
+            <span class="anomaly-detail-title">{{title}}</span>
+            <span class="anomaly-severity-badge {{severity}}">{{severityLabel}}</span>
+          </div>
+          <div class="anomaly-detail-description">{{description}}</div>
+          <div class="anomaly-detail-meta">
+            <span>🕐 检测时间: {{detectedAtStr}}</span>
+            {{#if inpatientId}}
+            <span>📋 住院号: {{inpatientId}}</span>
+            {{/if}}
+            {{#if relatedEventIds}}
+            <span>📎 关联事件: {{relatedEventIds}}</span>
+            {{/if}}
+          </div>
+          {{#if suggestedAction}}
+          <div class="suggested-action">
+            <strong>💡 建议处理:</strong>
+            {{suggestedAction}}
+          </div>
+          {{/if}}
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    {{/if}}
+
+    <!-- 页脚 -->
+    <footer class="report-footer">
+      <p>医疗事件时间线对齐与断点检测系统 | Medical Event Timeline Aligner</p>
+      <p>本报告由系统自动生成，仅供内部审核使用</p>
+    </footer>
+  </div>
+
+  <!-- 时间线过滤交互脚本 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const filterBtns = document.querySelectorAll('.timeline-filter-btn');
+      const timelineEvents = document.querySelectorAll('.timeline-event');
+
+      filterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const filter = this.getAttribute('data-filter');
+
+          // 更新按钮激活状态
+          filterBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+
+          // 过滤事件显示
+          timelineEvents.forEach(function(event) {
+            const type = event.getAttribute('data-type');
+            const hasAnomaly = event.getAttribute('data-anomaly') === 'true';
+
+            if (filter === 'all') {
+              event.style.display = 'block';
+            } else if (filter === 'anomaly') {
+              event.style.display = hasAnomaly ? 'block' : 'none';
+            } else {
+              event.style.display = type === filter ? 'block' : 'none';
+            }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

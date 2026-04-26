@@ -1,0 +1,33 @@
+{
+  "name": "medical-event-timeline-aligner",
+  "version": "1.0.0",
+  "description": "跨系统医疗事件时间线对齐与断点检测系统 - 将同一住院事件在医嘱、计费、护理记录里的时间线自动对齐，标出可疑断点供人工复核，生成追溯报告。",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "dev": "ts-node src/main.ts",
+    "clean": "rm -rf dist",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "prettier": "^3.8.3",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.4.0",
+    "@types/commander": "^2.12.0",
+    "@types/csv-parse": "^1.1.12",
+    "@types/faker": "^6.6.8",
+    "@types/xlsx": "^0.0.35",
+    "commander": "^14.0.3",
+    "csv-parse": "^6.2.1",
+    "csv-stringify": "^6.7.0",
+    "xlsx": "^0.18.5"
+  }
+}
